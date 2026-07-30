@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Holistic Performance Analyzer</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: 'Segoe UI';
+            background: #ffffff;
+            color: #111;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .card {
+            background: #f8fafc;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        canvas {
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #2563eb;
+            color: white;
+            padding: 10px;
+        }
+
+        td {
+            padding: 8px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+
+        button {
+            background: #22c55e;
+            padding: 10px 20px;
+            border: none;
+            color: white;
+            border-radius: 6px;
+        }
+
+        .note {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #444;
+        }
+
+        .legend {
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .legend span {
+            margin-right: 15px;
+        }
+
+        .low { color: green; }
+        .moderate { color: orange; }
+        .high { color: red; }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Holistic Performance Analyzer</h1>
+
+<div class="card">
+<form action="/upload" method="post" enctype="multipart/form-data">
+<input type="file" name="file1" required><br><br>
+<input type="file" name="file2" required><br><br>
+<button>Analyze</button>
+</form>
+</div>
+
+{% if graph_data %}
+
+<div class="card">
+<h3>📊 Animated Graphs</h3>
+
+<div class="legend">
+    <span class="low">● Low</span>
+    <span class="moderate">● Moderate</span>
+    <span class="high">● High Risk</span>
+</div>
+
+<canvas id="heartChart"></canvas>
+<canvas id="speedChart"></canvas>
+<canvas id="accChart"></canvas>
+
+</div>
+
+<div class="card">
+<h3>📄 Processed Data</h3>
+
+<table>
+<tr>
+{% for col in columns %}
+<th>{{ col }}</th>
+{% endfor %}
+</tr>
+
+{% for row in table_data %}
+<tr>
+{% for col in columns %}
+<td>{{ row[col] }}</td>
+{% endfor %}
+</tr>
+{% endfor %}
+</table>
+
+</div>
+
+<div class="card">
+<h3>⬇ Download</h3>
+
+<a href="/download/{{ download_file }}">
+<button>Download CSV</button>
+</a>
+
+<p class="note">
+✅ Meaningful machine learning file ready for prediction and analysis.
+</p>
+
+</div>
+
+<script>
+
+const heart = JSON.parse('{{ graph_data.heart | tojson | safe }}');
+const speed = JSON.parse('{{ graph_data.speed | tojson | safe }}');
+const acc = JSON.parse('{{ graph_data.acc | tojson | safe }}');
+
+function createChart(id, data, label){
+
+    new Chart(document.getElementById(id), {
+        type:'line',
+        data:{
+            labels:data.map((_,i)=>i),
+            datasets:[{
+                label:label,
+                data:data,
+                borderWidth:2,
+                tension:0.4
+            }]
+        },
+        options:{
+            animation:{duration:1500},
+            responsive:true,
+            scales: {
+                y: {
+                    ticks: {
+                        callback: function(value) {
+                            return value;
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+createChart("heartChart", heart, "Heart Rate");
+createChart("speedChart", speed, "Speed");
+createChart("accChart", acc, "Acceleration");
+
+</script>
+
+{% endif %}
+
+</div>
+
+</body>
+</html>
